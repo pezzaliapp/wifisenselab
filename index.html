@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a1a2f" />
+    <meta name="description" content="WiFi Sense Lab — simulazione didattica e non invasiva del WiFi sensing. Vedere il movimento, non le persone." />
+    <meta name="color-scheme" content="dark" />
+    <title>WiFi Sense Lab — Vedere il movimento, non le persone</title>
+
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Salta al contenuto</a>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="36" height="36" focusable="false">
+            <defs>
+              <radialGradient id="g" cx="50%" cy="40%" r="60%">
+                <stop offset="0%" stop-color="#22e0ff" />
+                <stop offset="100%" stop-color="#0b3a55" />
+              </radialGradient>
+            </defs>
+            <circle cx="32" cy="32" r="30" fill="url(#g)" opacity="0.18" />
+            <path d="M14 28 C 22 18, 42 18, 50 28" stroke="#22e0ff" stroke-width="3" fill="none" stroke-linecap="round" />
+            <path d="M19 34 C 25 26, 39 26, 45 34" stroke="#22e0ff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.8" />
+            <path d="M24 40 C 28 35, 36 35, 40 40" stroke="#22e0ff" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.65" />
+            <circle cx="32" cy="46" r="2.4" fill="#22e0ff" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>WiFi Sense Lab</h1>
+          <p class="tagline">Vedere il movimento, non le persone.</p>
+        </div>
+      </div>
+      <nav class="topnav" aria-label="Sezioni">
+        <a href="#dashboard">Dashboard</a>
+        <a href="#simulatore">Simulatore</a>
+        <a href="#grafici">Grafici</a>
+        <a href="#limiti">Limiti reali</a>
+      </nav>
+      <button id="installBtn" class="btn btn-primary install-btn" hidden>
+        Installa app
+      </button>
+    </header>
+
+    <main id="main">
+      <!-- ====================== DASHBOARD ====================== -->
+      <section id="dashboard" class="section section-intro">
+        <div class="container">
+          <span class="badge">Demo educativa · Nessun dato lascia il dispositivo</span>
+          <h2>Cos'è il WiFi sensing</h2>
+          <p class="lead">
+            Le onde Wi-Fi non servono solo a trasportare dati: si propagano nell'ambiente,
+            rimbalzano sulle pareti e attraversano gli oggetti. Quando una persona si muove
+            in una stanza, il suo corpo altera leggermente quei segnali. In laboratori
+            controllati questa variazione viene analizzata per riconoscere
+            <strong>presenza</strong>, <strong>movimento</strong>, <strong>postura grossolana</strong>,
+            <strong>respiro</strong> o <strong>cadute</strong> — senza videocamere e senza
+            identificare nessuno.
+          </p>
+
+          <div class="info-grid">
+            <article class="info-card">
+              <div class="info-icon" aria-hidden="true">📡</div>
+              <h3>Propagazione</h3>
+              <p>
+                Le onde radio si diffondono in tutte le direzioni. Pareti, mobili e corpi
+                introducono assorbimento, riflessione e diffrazione.
+              </p>
+            </article>
+            <article class="info-card">
+              <div class="info-icon" aria-hidden="true">📈</div>
+              <h3>Variazione</h3>
+              <p>
+                Il segnale ricevuto (RSSI / CSI) varia nel tempo. Un ambiente vuoto è
+                <em>quasi</em> stabile; un corpo in movimento produce oscillazioni misurabili.
+              </p>
+            </article>
+            <article class="info-card">
+              <div class="info-icon" aria-hidden="true">🧪</div>
+              <h3>Inferenza</h3>
+              <p>
+                Algoritmi di analisi del segnale o modelli statistici stimano lo stato
+                della stanza (vuota / occupata / movimento) con un certo livello di confidenza.
+              </p>
+            </article>
+            <article class="info-card">
+              <div class="info-icon" aria-hidden="true">🛡️</div>
+              <h3>Privacy by design</h3>
+              <p>
+                Niente immagini, niente identità. Questa app è solo una simulazione: nessun
+                segnale radio reale viene letto o trasmesso.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================== SIMULATORE ====================== -->
+      <section id="simulatore" class="section section-sim">
+        <div class="container">
+          <h2>Simulatore</h2>
+          <p class="muted">
+            Stanza vista dall'alto. Il <strong>router</strong> emette onde Wi-Fi. La persona
+            stilizzata può muoversi, restare ferma, respirare o cadere a seconda della
+            modalità scelta. Il segnale stimato cambia di conseguenza.
+          </p>
+
+          <div class="mode-bar" role="tablist" aria-label="Modalità demo">
+            <button class="mode" data-mode="empty" role="tab" aria-selected="true">Stanza vuota</button>
+            <button class="mode" data-mode="present" role="tab" aria-selected="false">Persona presente</button>
+            <button class="mode" data-mode="moving" role="tab" aria-selected="false">Movimento</button>
+            <button class="mode" data-mode="breath" role="tab" aria-selected="false">Respiro simulato</button>
+            <button class="mode" data-mode="fall" role="tab" aria-selected="false">Caduta</button>
+            <button class="mode" data-mode="tracking" role="tab" aria-selected="false">Tracking approssimativo</button>
+          </div>
+
+          <div class="sim-grid">
+            <div class="canvas-wrap" aria-label="Vista dall'alto della stanza simulata">
+              <canvas id="roomCanvas" width="720" height="480" role="img"
+                aria-describedby="canvas-desc"></canvas>
+              <p id="canvas-desc" class="visually-hidden">
+                Visualizzazione 2D: stanza rettangolare con un router emittente onde
+                concentriche e una persona stilizzata il cui comportamento dipende dalla
+                modalità selezionata.
+              </p>
+              <div class="canvas-legend">
+                <span><i class="dot dot-router"></i>Router Wi-Fi</span>
+                <span><i class="dot dot-person"></i>Persona (simulata)</span>
+                <span><i class="dot dot-wave"></i>Onde radio</span>
+              </div>
+            </div>
+
+            <aside class="sim-panel">
+              <h3>Stato rilevato</h3>
+              <div class="state-big" id="stateBig">—</div>
+              <div class="metric">
+                <span>Confidenza</span>
+                <div class="meter" aria-hidden="true">
+                  <div class="meter-fill" id="meterFill"></div>
+                </div>
+                <strong id="confValue">0%</strong>
+              </div>
+
+              <h3>Parametri</h3>
+              <div class="metric-grid">
+                <div><span>RSSI medio</span><strong id="rssiVal">— dBm</strong></div>
+                <div><span>Var. σ</span><strong id="varVal">—</strong></div>
+                <div><span>Frequenza</span><strong>2.4 GHz</strong></div>
+                <div><span>Campionamento</span><strong>20 Hz</strong></div>
+              </div>
+
+              <h3>Controlli</h3>
+              <label class="control">
+                <span>Rumore ambientale</span>
+                <input type="range" id="noiseSlider" min="0" max="100" value="25" />
+              </label>
+              <label class="control">
+                <span>Sensibilità</span>
+                <input type="range" id="sensSlider" min="0" max="100" value="55" />
+              </label>
+              <div class="control-row">
+                <button id="pauseBtn" class="btn">Pausa</button>
+                <button id="resetBtn" class="btn btn-ghost">Reset</button>
+              </div>
+              <p class="hint">
+                Le metriche sono <strong>simulate</strong>. Nessun segnale Wi-Fi reale viene
+                analizzato.
+              </p>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================== GRAFICI ====================== -->
+      <section id="grafici" class="section section-charts">
+        <div class="container">
+          <h2>Grafici in tempo reale</h2>
+          <p class="muted">
+            Quattro tracciati simulati che mostrano come variano le metriche tipiche in
+            funzione della modalità selezionata.
+          </p>
+          <div class="chart-grid">
+            <figure class="chart-card">
+              <figcaption>Intensità segnale (RSSI simulato)</figcaption>
+              <canvas id="chartRSSI" width="600" height="160"></canvas>
+            </figure>
+            <figure class="chart-card">
+              <figcaption>Variazione nel tempo (delta)</figcaption>
+              <canvas id="chartDelta" width="600" height="160"></canvas>
+            </figure>
+            <figure class="chart-card">
+              <figcaption>Livello di confidenza</figcaption>
+              <canvas id="chartConf" width="600" height="160"></canvas>
+            </figure>
+            <figure class="chart-card">
+              <figcaption>Stato rilevato nel tempo</figcaption>
+              <canvas id="chartState" width="600" height="160"></canvas>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================== LIMITI REALI ====================== -->
+      <section id="limiti" class="section section-limits">
+        <div class="container">
+          <h2>Limiti reali</h2>
+          <p class="lead">
+            Per essere trasparenti: il WiFi sensing <strong>non</strong> è una telecamera
+            invisibile. Ecco cosa non è e cosa non fa.
+          </p>
+          <ul class="limits-list">
+            <li><strong>Non è una videocamera.</strong> Non produce immagini né fotogrammi del corpo.</li>
+            <li><strong>Non identifica persone.</strong> Non riconosce volti, nomi, identità.</li>
+            <li><strong>Non vede dettagli.</strong> Risoluzione spaziale molto bassa rispetto a una camera.</li>
+            <li><strong>Solo condizioni controllate.</strong> Funziona in laboratorio con hardware e calibrazione dedicati.</li>
+            <li><strong>Serve hardware specifico.</strong> Router commerciali standard non espongono i dati CSI necessari.</li>
+            <li><strong>Questa app è una simulazione.</strong> Tutti i numeri sono generati localmente, niente sniffing, niente network access.</li>
+          </ul>
+
+          <div class="callout">
+            <h3>Etica e uso responsabile</h3>
+            <p>
+              Tecnologie di rilevamento radio possono avere usi positivi (assistenza
+              ad anziani, sicurezza domestica) ma comportano rischi se applicate
+              senza consenso. Trasparenza, informativa e finalità chiare sono
+              imprescindibili.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <div class="container footer-inner">
+          <div>
+            <strong>WiFi Sense Lab</strong>
+            <span class="muted"> · Demo didattica · v1.0</span>
+          </div>
+          <div class="muted">
+            Funziona offline · Nessun dato inviato · <span id="online-status">online</span>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>
