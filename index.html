@@ -42,6 +42,7 @@
         <a href="#dashboard">Dashboard</a>
         <a href="#simulatore">Simulatore</a>
         <a href="#grafici">Grafici</a>
+        <a href="#reale">Dal simulatore al reale</a>
         <a href="#limiti">Limiti reali</a>
       </nav>
       <button id="installBtn" class="btn btn-primary install-btn" hidden>
@@ -203,6 +204,181 @@
               <figcaption>Stato rilevato nel tempo</figcaption>
               <canvas id="chartState" width="600" height="160"></canvas>
             </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================== DAL SIMULATORE AL REALE ====================== -->
+      <section id="reale" class="section section-real">
+        <div class="container">
+          <span class="badge">Roadmap tecnica</span>
+          <h2>Dal simulatore al sensing reale</h2>
+          <p class="lead">
+            Questa app è una <strong>simulazione</strong>: i numeri sono generati
+            localmente. Se vuoi passare a un sistema che lavora su <em>segnali Wi-Fi
+            veri</em>, il percorso open source è ben tracciato — hardware accessibile,
+            tool maturi, dataset pubblici, pipeline Python. La dashboard che hai
+            davanti può poi essere riusata come front-end, sostituendo i dati simulati
+            con un feed reale.
+          </p>
+
+          <ol class="steps">
+            <li class="step">
+              <div class="step-num" aria-hidden="true">1</div>
+              <div class="step-body">
+                <h3>Hardware capace di esporre CSI</h3>
+                <p>
+                  I router commerciali standard espongono solo RSSI (un singolo
+                  numero). Per il sensing serio serve la <strong>Channel State
+                  Information</strong> (CSI): ampiezza e fase per ogni sottoportante
+                  OFDM. Opzioni accessibili:
+                </p>
+                <ul class="step-list">
+                  <li><strong>ESP32-S3 / ESP32-C3</strong> — scheda da pochi euro,
+                    espone CSI nativamente via SDK Espressif. Punto di partenza ideale.</li>
+                  <li><strong>Router OpenWrt</strong> con chip supportato
+                    (es. Broadcom + firmware <em>Nexmon</em>) per CSI su Wi-Fi 5.</li>
+                  <li><strong>SDR</strong> (USRP, HackRF) — più flessibile ma molto più
+                    complesso e costoso.</li>
+                </ul>
+              </div>
+            </li>
+
+            <li class="step">
+              <div class="step-num" aria-hidden="true">2</div>
+              <div class="step-body">
+                <h3>Toolchain open source</h3>
+                <p>
+                  Progetti che fanno il lavoro sporco di estrarre il CSI dal firmware
+                  e renderlo accessibile da userspace:
+                </p>
+                <ul class="step-list">
+                  <li>
+                    <a href="https://github.com/StevenMHernandez/ESP32-CSI-Tool" target="_blank" rel="noopener noreferrer">
+                      ESP32-CSI-Tool
+                    </a> — sniffer CSI per ESP32, output CSV pronto per analisi.
+                  </li>
+                  <li>
+                    <a href="https://github.com/seemoo-lab/nexmon_csi" target="_blank" rel="noopener noreferrer">
+                      Nexmon CSI
+                    </a> — patch firmware per chip Broadcom (Raspberry Pi 3B+/4,
+                    alcuni router e smartphone) che abilita l'estrazione CSI.
+                  </li>
+                  <li>
+                    <strong>Atheros CSI Tool</strong> — strumento storico per schede
+                    Atheros (kernel patchato), usato in moltissimi paper.
+                  </li>
+                  <li>
+                    <strong>PicoScenes</strong> / <strong>linux-80211n-csitool</strong>
+                    (Intel 5300) — alternative per setup PC.
+                  </li>
+                </ul>
+              </div>
+            </li>
+
+            <li class="step">
+              <div class="step-num" aria-hidden="true">3</div>
+              <div class="step-body">
+                <h3>Letteratura e dataset</h3>
+                <p>
+                  Prima di addestrare un modello, leggi qualche paper e parti da
+                  dataset pubblici per evitare di raccogliere ore di registrazioni.
+                </p>
+                <ul class="step-list">
+                  <li><strong>Query di partenza:</strong>
+                    <code>"WiFi CSI human activity recognition"</code>,
+                    <code>"device-free localization"</code>,
+                    <code>"WiFi respiration estimation"</code>.</li>
+                  <li>
+                    <a href="https://github.com/yongsen/SignFi" target="_blank" rel="noopener noreferrer">
+                      SignFi
+                    </a> — dataset di linguaggio dei segni via CSI (276 gesti).
+                  </li>
+                  <li>
+                    <strong>Widar 3.0</strong> (Tsinghua) — riconoscimento gesti
+                    cross-domain, dataset esteso e citatissimo.
+                  </li>
+                  <li>
+                    <strong>FallDeFi</strong>, <strong>WiAR</strong> — focus su cadute
+                    e attività quotidiane.
+                  </li>
+                </ul>
+              </div>
+            </li>
+
+            <li class="step">
+              <div class="step-num" aria-hidden="true">4</div>
+              <div class="step-body">
+                <h3>Pipeline Python</h3>
+                <p>
+                  Una pipeline minima riceve i pacchetti CSI, li ripulisce, estrae
+                  feature e classifica. Esempio scheletrico:
+                </p>
+<pre class="code-block"><code>import numpy as np, pandas as pd
+from scipy.signal import butter, filtfilt
+from sklearn.ensemble import RandomForestClassifier
+
+# 1. Acquisizione: serial (ESP32) o UDP (Nexmon)
+csi = read_csi_stream(source="serial:/dev/ttyUSB0")  # shape: (T, subcarriers)
+
+# 2. Pre-processing: ampiezza, denoise, detrend
+amp = np.abs(csi)
+b, a = butter(4, [0.5, 5], btype="band", fs=100)     # banda 0.5–5 Hz (movimento)
+amp_f = filtfilt(b, a, amp, axis=0)
+
+# 3. Feature: varianza, entropia, PCA, spettrogrammi STFT…
+features = extract_features(amp_f, win=2.0, hop=0.5)
+
+# 4. Modello: da Random Forest a CNN/LSTM su spettrogrammi
+clf = RandomForestClassifier().fit(X_train, y_train)
+pred = clf.predict(features)
+
+# 5. Output: stato + confidenza → WebSocket verso la dashboard
+publish({"state": pred[-1], "confidence": float(clf.predict_proba(features)[-1].max())})
+</code></pre>
+                <p class="muted small">
+                  In progetti più maturi si usano CNN, LSTM o Transformer su
+                  spettrogrammi tempo-frequenza, con tecniche di
+                  <em>domain adaptation</em> per generalizzare tra ambienti diversi.
+                </p>
+              </div>
+            </li>
+
+            <li class="step">
+              <div class="step-num" aria-hidden="true">5</div>
+              <div class="step-body">
+                <h3>Dashboard: questa PWA, alimentata da dati veri</h3>
+                <p>
+                  Il front-end che stai usando può diventare la UI del sistema reale.
+                  L'interfaccia tra pipeline e dashboard è banale:
+                </p>
+                <ul class="step-list">
+                  <li><strong>WebSocket</strong> dal servizio Python →
+                    <code>{ state, confidence, rssi, ts }</code> a ~20 Hz.</li>
+                  <li>Il loop di rendering della PWA legge dal socket invece che dal
+                    generatore simulato — i grafici e l'indicatore di stato restano
+                    identici.</li>
+                  <li>Per deploy edge: container Python + reverse proxy + la PWA
+                    servita statica. Nessun cloud richiesto.</li>
+                </ul>
+                <p class="muted">
+                  In altre parole: il modello mentale costruito qui (RSSI, Δ, σ,
+                  confidenza, classi di stato) è già quello di un sistema reale.
+                  Cambia solo la sorgente del segnale.
+                </p>
+              </div>
+            </li>
+          </ol>
+
+          <div class="callout callout-info">
+            <h3>Promemoria etico</h3>
+            <p>
+              Passare al reale significa anche assumersi responsabilità: informativa
+              chiara alle persone monitorate, finalità lecita, minimizzazione dei
+              dati, sicurezza del trasporto, possibilità di disattivazione. Il
+              WiFi sensing non è "innocuo per design" — lo diventa solo con scelte
+              progettuali esplicite.
+            </p>
           </div>
         </div>
       </section>

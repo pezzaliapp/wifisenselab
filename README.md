@@ -19,6 +19,10 @@ Wi-Fi reale viene letto, nessun dato viene inviato a server, nessun login richie
   Le metriche (RSSI, Δ, σ, confidenza) sono generate da un modello di rumore controllato.
 - **Modalità demo** — Stanza vuota · Persona presente · Movimento · Respiro · Caduta · Tracking.
 - **Grafici real-time** — Intensità segnale, variazione, confidenza, stato classificato.
+- **Dal simulatore al reale** — Roadmap tecnica per passare alla detection vera:
+  hardware (ESP32-S3, OpenWrt+Nexmon), toolchain open source (ESP32-CSI-Tool,
+  Nexmon CSI, Atheros CSI Tool), letteratura e dataset (SignFi, Widar 3.0,
+  FallDeFi), esempio di pipeline Python e integrazione WebSocket con questa PWA.
 - **Limiti reali** — Sezione esplicita su cosa il WiFi sensing *non* è e *non* fa.
 - **PWA** — Installabile su desktop e mobile, funziona **offline** dopo la prima visita.
 

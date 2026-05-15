@@ -6,7 +6,7 @@
  *   - bump della versione invalida la cache vecchia
  */
 
-const VERSION = "v1.0.0";
+const VERSION = "v1.1.0";
 const CACHE_NAME = `wifisense-${VERSION}`;
 
 const PRECACHE_URLS = [
